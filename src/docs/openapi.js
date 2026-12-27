@@ -1,4 +1,7 @@
 const schemas = require('./schemas');
+const authDocs = require('./auth.docs');
+const catatbonDocs = require('./catatbon.docs');
+const adminDocs = require('./admin.docs');
 
 module.exports = {
   openapi: '3.0.3',
@@ -34,5 +37,9 @@ module.exports = {
     },
     schemas,
   },
-  paths: {},
+  paths: {
+    ...authDocs,
+    ...catatbonDocs,
+    ...adminDocs,
+  },
 };
