@@ -1,108 +1,88 @@
 # CatatBon Backend API (PWS 2026)
 
-REST API Backend untuk aplikasi mobile Android **CatatBon** (pencatatan daftar penghutang dan cicilan pribadi).
+REST API Backend untuk aplikasi mobile Android **CatatBon** (pencatatan daftar penghutang dan cicilan pribadi), dibangun dengan **Node.js**, **Express.js 5**, **Sequelize ORM**, **PostgreSQL (Supabase Cloud)**, **JWT**, **Swagger/OpenAPI**, dan siap di-deploy ke **Vercel**.
 
 ## Teknologi
 - **Runtime & Framework:** Node.js, Express.js 5
 - **Database & ORM:** PostgreSQL (Supabase Cloud), Sequelize ORM (`pg`, `pg-hstore`)
 - **Keamanan & Autentikasi:** JWT (Access Token & Refresh Token), `bcryptjs`, Role-Based Access Control (`USER`, `ADMIN`), Helmet, CORS
-- **Konfigurasi:** `dotenv`
+- **Dokumentasi API:** Swagger UI / OpenAPI 3.0.3 (`/api-docs` & `/api-docs.json`)
+- **Deployment:** Vercel Serverless (`vercel.json` + `api/index.js`)
 
 ## Struktur Folder
 ```text
+api/
+└── index.js      # Entrypoint serverless Vercel
+scripts/
+└── test-api.js   # Pengujian otomatis end-to-end REST API terhadap Supabase
 src/
-├── config/       # Loader env, koneksi Sequelize, konfigurasi sequelize-cli
+├── config/       # Loader env, koneksi Sequelize (+ dialectModule pg), konfigurasi sequelize-cli
+├── docs/         # Spesifikasi OpenAPI 3.0.3 & skema Swagger per modul
 ├── models/       # Model users, contacts, debts, payments & asosiasi relasi
 ├── migrations/   # Skrip migrasi tabel PostgreSQL Supabase
 ├── seeders/      # Seeder akun Admin awal
-├── utils/        # Helper JWT, respons JSON standar, utilitas tanggal
-├── middleware/   # Middleware autentikasi, otorisasi role, error handler
+├── utils/        # Helper JWT, respons JSON standar, utilitas tanggal, validator terpusat
+├── middleware/   # Middleware autentikasi, otorisasi role, logger HTTP, error handler
 ├── controllers/  # Logika bisnis setiap modul fitur
 ├── routes/       # Definisi endpoint Express
-├── app.js        # Konfigurasi aplikasi Express
-└── server.js     # Entrypoint server
+├── app.js        # Konfigurasi aplikasi Express & Swagger UI
+└── server.js     # Entrypoint server lokal
 ```
 
-## Entitas Database
+## Entitas Database (Supabase PostgreSQL)
 1. `users` — akun pengguna (`role`: `USER`/`ADMIN`, `status`: `PENDING`/`ACTIVE`/`FROZEN`)
-2. `contacts` — data diri kontak penghutang milik pengguna
-3. `debts` — catatan nominal hutang, sisa hutang, jatuh tempo, dan status (`BELUM_LUNAS`/`LUNAS`)
-4. `payments` — riwayat cicilan / pembayaran (`Hutang Dibayar`)
+2. `contacts` — data diri kontak penghutang milik pengguna (`user_id` `ON DELETE CASCADE`)
+3. `debts` — catatan nominal hutang, sisa hutang, jatuh tempo, dan status (`BELUM_LUNAS`/`LUNAS`) (`contact_id` `ON DELETE RESTRICT`)
+4. `payments` — riwayat cicilan / pembayaran (`Hutang Dibayar`) (`debt_id` `ON DELETE CASCADE`)
 
-## Endpoint Utama (Tahap 1)
-### Health Check
-- `GET /` — Informasi dasar API
-- `GET /health` — Status kesehatan server
+## Dokumentasi Swagger UI
+Setelah server berjalan (lokal maupun Vercel), buka:
+- **Swagger UI Interaktif:** `/api-docs`
+- **Spesifikasi JSON OpenAPI:** `/api-docs.json`
 
-### Autentikasi (`/api/auth`)
-- `POST /api/auth/register` — Registrasi akun baru (`status: PENDING`)
-- `POST /api/auth/login` — Login & penerbitan Access + Refresh Token
-- `POST /api/auth/refresh` — Perbarui token akses dengan Refresh Token
-- `POST /api/auth/logout` — Logout dan hapus Refresh Token (protected)
-- `GET /api/auth/me` — Profil pengguna aktif (protected)
+Untuk menguji endpoint terproteksi di Swagger UI:
+1. Jalankan `POST /api/auth/login` untuk mendapatkan `access_token`.
+2. Klik tombol **Authorize** di kanan atas Swagger UI, lalu tempel `access_token` (tanpa kata `Bearer`).
 
-### Dashboard (`/api/dashboard`)
-- `GET /api/dashboard/summary` — Jumlah penghutang aktif, total sisa hutang, dan breakdown grafik
+## Ringkasan Endpoint
+- **System:** `GET /`, `GET /health`
+- **Auth (`/api/auth`):** `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, `GET /me`
+- **Dashboard (`/api/dashboard`):** `GET /summary`
+- **Contacts (`/api/contacts` - CRUDS):** `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`
+- **Debts (`/api/debts` - CRUDS):** `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`
+- **Payments (`/api/payments` - CRUDS):** `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`
+- **Admin (`/api/admin/users`):** `GET /`, `GET /:id`, `POST /`, `PATCH /:id/verify`, `PATCH /:id/freeze`, `PATCH /:id/activate`, `DELETE /:id`
 
-### Kontak Penghutang (`/api/contacts`) — CRUDS
-- `GET /api/contacts?search=`
-- `GET /api/contacts/:id`
-- `POST /api/contacts`
-- `PUT /api/contacts/:id`
-- `DELETE /api/contacts/:id` *(ditolak 409 jika masih memiliki hutang terkait)*
-
-### Data Penghutang (`/api/debts`) — CRUDS
-- `GET /api/debts?search=&status=&overdue=`
-- `GET /api/debts/:id`
-- `POST /api/debts`
-- `PUT /api/debts/:id`
-- `DELETE /api/debts/:id`
-
-### Pembayaran Cicilan (`/api/payments`) — CRUDS
-- `GET /api/payments?debt_id=&search=`
-- `POST /api/payments` *(transaksi atomik, auto-update status `LUNAS`)*
-- `PUT /api/payments/:id` *(hitung ulang sisa hutang dalam transaksi)*
-- `DELETE /api/payments/:id` *(hitung ulang sisa hutang dalam transaksi)*
-
-### Admin Manajemen Pengguna (`/api/admin/users`) — Khusus `ADMIN`
-- `GET /api/admin/users?search=&status=&role=`
-- `GET /api/admin/users/:id`
-- `POST /api/admin/users`
-- `PATCH /api/admin/users/:id/verify` (`PENDING` → `ACTIVE`)
-- `PATCH /api/admin/users/:id/freeze` (`ACTIVE` → `FROZEN`)
-- `PATCH /api/admin/users/:id/activate` (`FROZEN`/`PENDING` → `ACTIVE`)
-- `DELETE /api/admin/users/:id`
-
-## Cara Menjalankan & Setup Database
+## Cara Menjalankan Lokal
 1. Salin `.env.example` menjadi `.env`, lalu isi `DATABASE_URL` (Session Pooler Supabase), `DB_SSL=true`, `JWT_ACCESS_SECRET`, dan `JWT_REFRESH_SECRET`.
-2. Jalankan `npm install`.
-3. Jalankan migrasi tabel ke Supabase:
+2. Install dependensi: `npm install`
+3. Jalankan migrasi & seeder Admin ke Supabase:
    ```bash
    npm run db:migrate
-   ```
-4. Jalankan seeder akun Admin awal:
-   ```bash
    npm run db:seed
    ```
-   *(Default Admin: `admin@catatbon.com` / `Admin123!`, dapat diubah via `SEED_ADMIN_*` atau setelah login.)*
-5. Jalankan `npm run dev` untuk mode development atau `npm start` untuk production.
+   *(Default Admin: `admin@catatbon.com` / `Admin123!`)*
+4. Jalankan server: `npm run dev` atau `npm start`
+5. Jalankan pengujian end-to-end otomatis: `npm run test:e2e`
 
-## Progress Pengembangan (Bertahap)
-- [x] Commit 1: Perbaiki `.gitignore`, hapus tracking `node_modules`, tambah `.env.example` dan `.sequelizerc`
-- [x] Commit 2: Tambahkan dependensi Sequelize, PostgreSQL, JWT, bcrypt, helmet, cors, dan skrip npm
-- [x] Commit 3: Konfigurasi koneksi Sequelize ke Cloud PostgreSQL Supabase
-- [x] Commit 4: Model Sequelize dan relasi entitas `users`, `contacts`, `debts`, `payments`
-- [x] Commit 5: Utilitas JWT, respons JSON, tanggal, middleware autentikasi/role, dan error handler
-- [x] Commit 6: Fitur autentikasi (`register`, `login`, `refresh`, `logout`, `me`)
-- [x] Commit 7: Endpoint CRUDS manajemen kontak penghutang
-- [x] Commit 8: Endpoint CRUDS data penghutang beserta deteksi `"lewat dari batas"`
-- [x] Commit 9: Endpoint CRUDS cicilan pembayaran dengan transaksi & ringkasan dashboard
-- [x] Commit 10: Endpoint admin, konfigurasi Express app/server, dan README tahap awal
-- [x] Commit 11: Bersihkan UTF-8 BOM pada seluruh file konfigurasi dan source code backend
-- [x] Commit 12: Tambahkan migrasi Sequelize untuk tabel `users`, `contacts`, `debts`, dan `payments`
-- [x] Commit 13: Tambahkan seeder akun Admin awal, eksekusi ke Supabase PostgreSQL, dan update README
+## Panduan Deploy ke Vercel
+1. Hubungkan repository GitHub `0261_CatatBon_PWS` ke project baru di Vercel.
+2. Tambahkan **Environment Variables** berikut di Vercel Project Settings:
+   - `NODE_ENV=production`
+   - `DATABASE_URL` *(Session Pooler Supabase URI)*
+   - `DB_SSL=true`
+   - `JWT_ACCESS_SECRET`
+   - `JWT_REFRESH_SECRET`
+   - `JWT_ACCESS_EXPIRES_IN=15m`
+   - `JWT_REFRESH_EXPIRES_IN=7d`
+   - `CORS_ORIGIN=*`
+3. Deploy — `vercel.json` otomatis mengarahkan seluruh request ke `api/index.js`, termasuk `/api-docs` dan `/api/*`.
 
-### Rencana Tahap Selanjutnya (Backend Tahap 2)
-- Dokumentasi interaktif Swagger / OpenAPI (`/api-docs`) dengan skema Bearer Auth
-- Uji seluruh endpoint langsung dengan Postman terhadap database Supabase
-- Konfigurasi deployment Vercel (`vercel.json`) & pengujian endpoint publik
+## Update Progress Mingguan (PWS 2026)
+
+| Week | Update Progress |
+| :--- | :--- |
+| **Week 9–10** | Inisialisasi repository `0261_CatatBon_PWS`, perbaikan `.gitignore`, setup Express & dependensi dasar |
+| **Week 11** | Konfigurasi koneksi Sequelize PostgreSQL Supabase, 4 model & relasi, utilitas JWT, dan middleware |
+| **Week 12** | Implementasi endpoint Auth, Dashboard, Contacts CRUDS, Debts CRUDS, Payments CRUDS (transaksi), Admin, migrasi & seeder Supabase |
+| **Week 13** | Refactor validator terpusat, logger HTTP, detail payment, dokumentasi penuh Swagger `/api-docs`, konfigurasi Vercel (`vercel.json` + `api/index.js`), dan uji end-to-end API lulus |
