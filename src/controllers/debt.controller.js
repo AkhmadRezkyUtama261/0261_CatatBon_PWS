@@ -1,4 +1,4 @@
-﻿const { Op } = require('sequelize');
+const { Op } = require('sequelize');
 const { sequelize, Debt, Contact, Payment } = require('../models');
 const { AppError, sendSuccess, roundMoney } = require('../utils/response');
 const { getTodayDateString, isValidDateString, isDebtOverdue } = require('../utils/date');

@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 
 const useSsl =
   process.env.DB_SSL === 'true' ||

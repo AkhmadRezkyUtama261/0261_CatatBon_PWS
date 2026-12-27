@@ -1,4 +1,4 @@
-﻿const { User } = require('../models');
+const { User } = require('../models');
 const { verifyAccessToken } = require('../utils/token');
 const { AppError } = require('../utils/response');
 

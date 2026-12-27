@@ -1,4 +1,4 @@
-﻿const { AppError, sendError } = require('../utils/response');
+const { AppError, sendError } = require('../utils/response');
 const env = require('../config/env');
 
 const notFoundHandler = (req, res) => {

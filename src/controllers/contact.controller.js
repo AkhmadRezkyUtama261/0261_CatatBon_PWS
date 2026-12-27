@@ -1,4 +1,4 @@
-﻿const { Op } = require('sequelize');
+const { Op } = require('sequelize');
 const { Contact, Debt } = require('../models');
 const { AppError, sendSuccess } = require('../utils/response');
 

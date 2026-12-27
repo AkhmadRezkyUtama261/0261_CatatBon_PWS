@@ -1,4 +1,4 @@
-﻿const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 const getTodayDateString = () => {
   const now = new Date();

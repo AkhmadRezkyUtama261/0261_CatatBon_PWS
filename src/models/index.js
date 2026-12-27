@@ -1,4 +1,4 @@
-﻿const { Sequelize } = require('sequelize');
+const { Sequelize } = require('sequelize');
 const sequelize = require('../config/database');
 const User = require('./user.model');
 const Contact = require('./contact.model');

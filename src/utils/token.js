@@ -1,4 +1,4 @@
-﻿const jwt = require('jsonwebtoken');
+const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const { AppError } = require('./response');
 

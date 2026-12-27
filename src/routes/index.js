@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const authRoutes = require('./auth.routes');
 const dashboardRoutes = require('./dashboard.routes');
 const contactRoutes = require('./contact.routes');

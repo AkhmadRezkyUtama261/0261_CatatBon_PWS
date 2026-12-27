@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const contactController = require('../controllers/contact.controller');
 const { authenticate } = require('../middleware/auth.middleware');
 

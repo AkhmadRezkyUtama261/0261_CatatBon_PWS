@@ -1,4 +1,4 @@
-﻿const { Debt } = require('../models');
+const { Debt } = require('../models');
 const { sendSuccess, roundMoney } = require('../utils/response');
 const { getTodayDateString, isDebtOverdue } = require('../utils/date');
 
