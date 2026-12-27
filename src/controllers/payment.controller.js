@@ -298,8 +298,47 @@ const deletePayment = async (req, res) => {
   );
 };
 
+
+const getPaymentById = async (req, res) => {
+  const paymentId = parsePositiveId(req.params.id, 'ID pembayaran');
+
+  const payment = await Payment.findByPk(paymentId, {
+    include: [
+      {
+        model: Debt,
+        as: 'debt',
+        where: { user_id: req.user.id },
+        attributes: ['id', 'contact_id', 'initial_amount', 'remaining_amount', 'due_date', 'status'],
+        include: [
+          {
+            model: Contact,
+            as: 'contact',
+            attributes: ['id', 'name', 'phone_number'],
+          },
+        ],
+      },
+    ],
+  });
+
+  if (!payment) {
+    throw new AppError(404, 'Data pembayaran tidak ditemukan.');
+  }
+
+  const formatted = formatPayment(payment);
+  if (formatted.debt) {
+    formatted.debt = {
+      ...formatted.debt,
+      initial_amount: Number(formatted.debt.initial_amount),
+      remaining_amount: Number(formatted.debt.remaining_amount),
+    };
+  }
+
+  return sendSuccess(res, 200, 'Detail pembayaran cicilan berhasil diambil.', formatted);
+};
+
 module.exports = {
   getPayments,
+  getPaymentById,
   createPayment,
   updatePayment,
   deletePayment,
