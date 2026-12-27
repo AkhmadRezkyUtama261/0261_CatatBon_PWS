@@ -57,7 +57,7 @@ const User = sequelize.define(
     },
     scopes: {
       withSecrets: {
-        attributes: { include: ['password_hash', 'refresh_token'] },
+        attributes: {},
       },
     },
   }

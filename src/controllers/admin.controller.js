@@ -111,6 +111,80 @@ const createUser = async (req, res) => {
   return sendSuccess(res, 201, 'Akun pengguna berhasil dibuat oleh Admin.', formatUser(user));
 };
 
+const updateUser = async (req, res) => {
+  const userId = parsePositiveId(req.params.id, 'ID pengguna');
+  const user = await User.scope('withSecrets').findByPk(userId);
+
+  if (!user) {
+    throw new AppError(404, 'Pengguna tidak ditemukan.');
+  }
+
+  const updates = {};
+
+  if (req.body.name !== undefined) {
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    if (!name || name.length > 100) {
+      throw new AppError(400, 'Nama wajib diisi dan maksimal 100 karakter.');
+    }
+    updates.name = name;
+  }
+
+  if (req.body.email !== undefined) {
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!EMAIL_REGEX.test(email) || email.length > 150) {
+      throw new AppError(400, 'Format email tidak valid.');
+    }
+    if (email !== user.email) {
+      const existing = await User.findOne({ where: { email } });
+      if (existing) {
+        throw new AppError(409, 'Email sudah terdaftar.');
+      }
+    }
+    updates.email = email;
+  }
+
+  if (req.body.role !== undefined) {
+    const role = typeof req.body.role === 'string' ? req.body.role.trim().toUpperCase() : '';
+    if (!['USER', 'ADMIN'].includes(role)) {
+      throw new AppError(400, 'Role harus bernilai USER atau ADMIN.');
+    }
+    if (userId === req.user.id && role !== 'ADMIN') {
+      throw new AppError(400, 'Admin tidak dapat menurunkan role akunnya sendiri.');
+    }
+    updates.role = role;
+  }
+
+  if (req.body.status !== undefined) {
+    const status = typeof req.body.status === 'string' ? req.body.status.trim().toUpperCase() : '';
+    if (!['PENDING', 'ACTIVE', 'FROZEN'].includes(status)) {
+      throw new AppError(400, 'Status harus bernilai PENDING, ACTIVE, atau FROZEN.');
+    }
+    if (userId === req.user.id && status !== 'ACTIVE') {
+      throw new AppError(400, 'Admin tidak dapat mengubah status akunnya sendiri menjadi non-aktif.');
+    }
+    updates.status = status;
+    if (status === 'FROZEN') {
+      updates.refresh_token = null;
+    }
+  }
+
+  if (req.body.password !== undefined && req.body.password !== '') {
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
+    if (password.length < 6) {
+      throw new AppError(400, 'Password minimal terdiri dari 6 karakter.');
+    }
+    updates.password_hash = await bcrypt.hash(password, 10);
+  }
+
+  if (Object.keys(updates).length === 0) {
+    throw new AppError(400, 'Tidak ada data pengguna yang diperbarui.');
+  }
+
+  await user.update(updates);
+
+  return sendSuccess(res, 200, 'Akun pengguna berhasil diperbarui.', formatUser(user));
+};
+
 const verifyUser = async (req, res) => {
   const userId = parsePositiveId(req.params.id, 'ID pengguna');
   const user = await User.findByPk(userId);
@@ -197,6 +271,7 @@ module.exports = {
   getUsers,
   getUserById,
   createUser,
+  updateUser,
   verifyUser,
   freezeUser,
   activateUser,

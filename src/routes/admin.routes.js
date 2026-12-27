@@ -9,6 +9,7 @@ router.use(authenticate, requireAdmin);
 router.get('/', adminController.getUsers);
 router.get('/:id', adminController.getUserById);
 router.post('/', adminController.createUser);
+router.put('/:id', adminController.updateUser);
 router.patch('/:id/verify', adminController.verifyUser);
 router.patch('/:id/freeze', adminController.freezeUser);
 router.patch('/:id/activate', adminController.activateUser);

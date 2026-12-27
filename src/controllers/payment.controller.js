@@ -62,6 +62,10 @@ const getPayments = async (req, res) => {
     if (isValidDateString(search)) {
       orConditions.push({ payment_date: search });
     }
+    const numericSearch = Number(search);
+    if (Number.isFinite(numericSearch) && numericSearch > 0) {
+      orConditions.push({ amount_paid: numericSearch });
+    }
     where[Op.or] = orConditions;
   }
 
