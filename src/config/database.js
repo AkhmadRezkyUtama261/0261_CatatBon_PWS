@@ -8,16 +8,21 @@ const buildDialectOptions = () => {
     env.isProduction ||
     (env.databaseUrl && env.databaseUrl.includes('supabase'));
 
-  if (!shouldUseSsl) {
-    return {};
-  }
+  const options = {
+    keepAlive: true,
+    statement_timeout: 30000,
+    query_timeout: 30000,
+    connectionTimeoutMillis: 15000,
+  };
 
-  return {
-    ssl: {
+  if (shouldUseSsl) {
+    options.ssl = {
       require: true,
       rejectUnauthorized: false,
-    },
-  };
+    };
+  }
+
+  return options;
 };
 
 const connectionUri =
@@ -32,7 +37,8 @@ const sequelize = new Sequelize(connectionUri, {
     max: 5,
     min: 0,
     acquire: 30000,
-    idle: 10000,
+    idle: 5000,
+    evict: 1000,
   },
   define: {
     underscored: true,

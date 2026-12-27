@@ -35,6 +35,21 @@ const errorHandler = (err, req, res, next) => {
     );
   }
 
+  if (
+    err.name &&
+    (err.name.startsWith('SequelizeConnection') ||
+      err.name === 'SequelizeAcquireTimeoutError' ||
+      (err.name === 'SequelizeDatabaseError' &&
+        typeof err.message === 'string' &&
+        err.message.toLowerCase().includes('connection error')))
+  ) {
+    return sendError(
+      res,
+      503,
+      'Koneksi ke database sedang terputus atau sibuk. Silakan coba beberapa saat lagi.'
+    );
+  }
+
   if (err.name === 'SequelizeDatabaseError') {
     return sendError(res, 400, 'Format data tidak sesuai dengan struktur database.');
   }
