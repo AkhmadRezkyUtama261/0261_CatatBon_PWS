@@ -1,4 +1,5 @@
 const { Sequelize } = require('sequelize');
+const pg = require('pg');
 const env = require('./env');
 
 const buildDialectOptions = () => {
@@ -24,6 +25,7 @@ const connectionUri =
 
 const sequelize = new Sequelize(connectionUri, {
   dialect: 'postgres',
+  dialectModule: pg,
   logging: env.isProduction ? false : console.log,
   dialectOptions: buildDialectOptions(),
   pool: {
