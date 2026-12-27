@@ -1,6 +1,12 @@
 # CatatBon Backend API (PWS 2026)
 
-REST API Backend untuk aplikasi mobile Android **CatatBon** (pencatatan daftar penghutang dan cicilan pribadi), dibangun dengan **Node.js**, **Express.js 5**, **Sequelize ORM**, **PostgreSQL (Supabase Cloud)**, **JWT**, **Swagger/OpenAPI**, dan siap di-deploy ke **Vercel**.
+REST API Backend untuk aplikasi mobile Android **CatatBon** (pencatatan daftar penghutang dan cicilan pribadi), dibangun dengan **Node.js**, **Express.js 5**, **Sequelize ORM**, **PostgreSQL (Supabase Cloud)**, **JWT**, **Swagger/OpenAPI**, dan ter-deploy online di **Vercel**.
+
+## Link Produksi
+- **Base URL API:** https://0261-catat-bon-pws.vercel.app
+- **Health Check:** https://0261-catat-bon-pws.vercel.app/health
+- **Swagger UI Interaktif:** https://0261-catat-bon-pws.vercel.app/api-docs
+- **Spesifikasi OpenAPI JSON:** https://0261-catat-bon-pws.vercel.app/api-docs.json
 
 ## Teknologi
 - **Runtime & Framework:** Node.js, Express.js 5
@@ -16,7 +22,7 @@ api/
 scripts/
 └── test-api.js   # Pengujian otomatis end-to-end REST API terhadap Supabase
 src/
-├── config/       # Loader env, koneksi Sequelize (+ dialectModule pg), konfigurasi sequelize-cli
+├── config/       # Loader env, koneksi Sequelize (+ dialectModule pg & keepAlive), konfigurasi sequelize-cli
 ├── docs/         # Spesifikasi OpenAPI 3.0.3 & skema Swagger per modul
 ├── models/       # Model users, contacts, debts, payments & asosiasi relasi
 ├── migrations/   # Skrip migrasi tabel PostgreSQL Supabase
@@ -51,7 +57,7 @@ Untuk menguji endpoint terproteksi di Swagger UI:
 - **Contacts (`/api/contacts` - CRUDS):** `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`
 - **Debts (`/api/debts` - CRUDS):** `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`
 - **Payments (`/api/payments` - CRUDS):** `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`
-- **Admin (`/api/admin/users`):** `GET /`, `GET /:id`, `POST /`, `PATCH /:id/verify`, `PATCH /:id/freeze`, `PATCH /:id/activate`, `DELETE /:id`
+- **Admin (`/api/admin/users` - CRUDS):** `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `PATCH /:id/verify`, `PATCH /:id/freeze`, `PATCH /:id/activate`, `DELETE /:id`
 
 ## Cara Menjalankan Lokal
 1. Salin `.env.example` menjadi `.env`, lalu isi `DATABASE_URL` (Session Pooler Supabase), `DB_SSL=true`, `JWT_ACCESS_SECRET`, dan `JWT_REFRESH_SECRET`.
@@ -65,19 +71,6 @@ Untuk menguji endpoint terproteksi di Swagger UI:
 4. Jalankan server: `npm run dev` atau `npm start`
 5. Jalankan pengujian end-to-end otomatis: `npm run test:e2e`
 
-## Panduan Deploy ke Vercel
-1. Hubungkan repository GitHub `0261_CatatBon_PWS` ke project baru di Vercel.
-2. Tambahkan **Environment Variables** berikut di Vercel Project Settings:
-   - `NODE_ENV=production`
-   - `DATABASE_URL` *(Session Pooler Supabase URI)*
-   - `DB_SSL=true`
-   - `JWT_ACCESS_SECRET`
-   - `JWT_REFRESH_SECRET`
-   - `JWT_ACCESS_EXPIRES_IN=15m`
-   - `JWT_REFRESH_EXPIRES_IN=7d`
-   - `CORS_ORIGIN=*`
-3. Deploy — `vercel.json` otomatis mengarahkan seluruh request ke `api/index.js`, termasuk `/api-docs` dan `/api/*`.
-
 ## Update Progress Mingguan (PWS 2026)
 
 | Week | Update Progress |
@@ -86,3 +79,5 @@ Untuk menguji endpoint terproteksi di Swagger UI:
 | **Week 11** | Konfigurasi koneksi Sequelize PostgreSQL Supabase, 4 model & relasi, utilitas JWT, dan middleware |
 | **Week 12** | Implementasi endpoint Auth, Dashboard, Contacts CRUDS, Debts CRUDS, Payments CRUDS (transaksi), Admin, migrasi & seeder Supabase |
 | **Week 13** | Refactor validator terpusat, logger HTTP, detail payment, dokumentasi penuh Swagger `/api-docs`, konfigurasi Vercel (`vercel.json` + `api/index.js`), dan uji end-to-end API lulus |
+| **Week 14** | Deploy produksi live di Vercel (`https://0261-catat-bon-pws.vercel.app`) & verifikasi Swagger UI + koneksi database Supabase |
+| **Week 15** | Audit keselarasan SRS: perbaikan scope model `User`, penambahan endpoint `PUT /api/admin/users/:id`, pencarian nominal pembayaran, perluasan uji e2e lengkap |

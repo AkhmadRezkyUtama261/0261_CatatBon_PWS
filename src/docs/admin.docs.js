@@ -52,6 +52,35 @@ module.exports = {
       parameters: [idParam],
       responses: { 200: { description: 'Detail pengguna' }, 404: { description: 'Tidak ditemukan' } },
     },
+    put: {
+      tags: ['Admin'],
+      summary: 'Perbarui data akun pengguna (nama, email, role, status, atau password opsional)',
+      security: authSecurity,
+      parameters: [idParam],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                name: { type: 'string', example: 'Pengguna Diperbarui' },
+                email: { type: 'string', format: 'email', example: 'user.baru@catatbon.com' },
+                password: { type: 'string', minLength: 6, example: 'passwordbaru123' },
+                role: { type: 'string', enum: ['USER', 'ADMIN'] },
+                status: { type: 'string', enum: ['PENDING', 'ACTIVE', 'FROZEN'] },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: { description: 'Akun pengguna berhasil diperbarui' },
+        400: { description: 'Validasi gagal atau mencoba menonaktifkan akun sendiri' },
+        404: { description: 'Pengguna tidak ditemukan' },
+        409: { description: 'Email sudah digunakan' },
+      },
+    },
     delete: {
       tags: ['Admin'],
       summary: 'Hapus akun pengguna (Admin tidak bisa menghapus akun sendiri)',
