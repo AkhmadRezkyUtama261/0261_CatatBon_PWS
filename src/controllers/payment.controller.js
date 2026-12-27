@@ -3,13 +3,7 @@ const { sequelize, Payment, Debt, Contact } = require('../models');
 const { AppError, sendSuccess, roundMoney } = require('../utils/response');
 const { getTodayDateString, isValidDateString } = require('../utils/date');
 
-const parsePositiveId = (rawId, label = 'ID') => {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new AppError(400, `${label} harus berupa bilangan bulat positif.`);
-  }
-  return id;
-};
+const { parsePositiveId } = require('../utils/validators');
 
 const formatPayment = (payment) => {
   const json = typeof payment.toJSON === 'function' ? payment.toJSON() : payment;

@@ -2,13 +2,7 @@ const { Op } = require('sequelize');
 const { Contact, Debt } = require('../models');
 const { AppError, sendSuccess } = require('../utils/response');
 
-const parsePositiveId = (rawId, label = 'ID') => {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new AppError(400, `${label} harus berupa bilangan bulat positif.`);
-  }
-  return id;
-};
+const { parsePositiveId } = require('../utils/validators');
 
 const getContacts = async (req, res) => {
   const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';

@@ -3,15 +3,8 @@ const { Op } = require('sequelize');
 const { User } = require('../models');
 const { AppError, sendSuccess } = require('../utils/response');
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { EMAIL_REGEX, parsePositiveId } = require('../utils/validators');
 
-const parsePositiveId = (rawId, label = 'ID') => {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new AppError(400, `${label} harus berupa bilangan bulat positif.`);
-  }
-  return id;
-};
 
 const formatUser = (user) => ({
   id: user.id,

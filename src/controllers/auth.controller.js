@@ -6,8 +6,7 @@ const {
   verifyRefreshToken,
 } = require('../utils/token');
 const { AppError, sendSuccess } = require('../utils/response');
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { EMAIL_REGEX } = require('../utils/validators');
 
 const formatUserPublic = (user) => ({
   id: user.id,
