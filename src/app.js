@@ -4,6 +4,7 @@ const openApiSpec = require('./docs/openapi');
 const cors = require('cors');
 const helmet = require('helmet');
 const env = require('./config/env');
+const { sequelize } = require('./models');
 const apiRoutes = require('./routes');
 const { sendSuccess } = require('./utils/response');
 const requestLogger = require('./middleware/logger.middleware');
@@ -36,9 +37,20 @@ app.get('/', (req, res) => {
   });
 });
 
-app.get('/health', (req, res) => {
+app.get('/health', async (req, res) => {
+  let dbStatus = 'disconnected';
+  if (env.databaseUrl) {
+    try {
+      await sequelize.authenticate();
+      dbStatus = 'connected';
+    } catch (_error) {
+      dbStatus = 'error';
+    }
+  }
   return sendSuccess(res, 200, 'Server sehat.', {
     status: 'OK',
+    database: dbStatus,
+    docs: '/api-docs',
     timestamp: new Date().toISOString(),
   });
 });
